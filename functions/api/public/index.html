@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ورود به سیستم کافه</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 400px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 28px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 500;
+    }
+    input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border 0.3s;
+    }
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .message {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+      font-weight: 500;
+    }
+    .error {
+      background: #fee;
+      color: #c33;
+      border: 1px solid #fcc;
+    }
+    .success {
+      background: #efe;
+      color: #3c3;
+      border: 1px solid #cfc;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🍰 ورود به سیستم کافه</h1>
+    
+    <div id="message"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label>شماره تلفن</label>
+        <input type="tel" id="phone" placeholder="09123456789" required>
+      </div>
+      
+      <div class="form-group">
+        <label>رمز عبور</label>
+        <input type="password" id="password" placeholder="رمز عبور خود را وارد کنید" required>
+      </div>
+
+      <button type="submit" id="loginBtn">ورود</button>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const message = document.getElementById('message');
+    const loginBtn = document.getElementById('loginBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const phone = document.getElementById('phone').value;
+      const password = document.getElementById('password').value;
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'در حال ورود...';
+      message.innerHTML = '';
+
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, password })
+        });
+
+        const data = await response.json();
+
+        if (data.needPasswordChange) {
+          message.innerHTML = '<div class="success">ورود موفق! در حال انتقال به صفحه تغییر رمز...</div>';
+          setTimeout(() => {
+            window.location.href = `/change-password.html?phone=${phone}`;
+          }, 1500);
+          return;
+        }
+
+        if (data.success) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('role', data.role);
+          localStorage.setItem('name', data.name);
+          
+          message.innerHTML = '<div class="success">ورود موفق! در حال انتقال...</div>';
+          
+          setTimeout(() => {
+            if (data.role === 'admin') {
+              window.location.href = '/admin.html';
+            } else if (data.role === 'staff') {
+              window.location.href = '/staff.html';
+            } else {
+              window.location.href = '/menu.html';
+            }
+          }, 1500);
+        } else {
+          message.innerHTML = `<div class="error">${data.error}</div>`;
+        }
+      } catch (error) {
+        message.innerHTML = '<div class="error">خطا در برقراری ارتباط با سرور</div>';
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'ورود';
+      }
+    });
+  </script>
+</body>
+</html>
