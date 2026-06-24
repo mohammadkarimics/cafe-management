@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل مدیریت کافه</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f5f5;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .header h1 { font-size: 24px; }
+    .user-info { display: flex; align-items: center; gap: 15px; }
+    .logout-btn {
+      background: rgba(255,255,255,0.2);
+      border: 2px solid white;
+      color: white;
+      padding: 8px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,0.3); }
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      text-align: center;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    .card-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+    }
+    .card h3 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+    .card p {
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🍰 پنل مدیریت کافه</h1>
+    <div class="user-info">
+      <span id="userName">مدیر سیستم</span>
+      <button class="logout-btn" onclick="logout()">خروج</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="cards">
+      <div class="card" onclick="location.href='/admin/users.html'">
+        <div class="card-icon">👥</div>
+        <h3>مدیریت کاربران</h3>
+        <p>اضافه، حذف و ویرایش کاربران</p>
+      </div>
+
+      <div class="card" onclick="location.href='/admin/menu.html'">
+        <div class="card-icon">🍔</div>
+        <h3>مدیریت منو</h3>
+        <p>اضافه، حذف و تغییر قیمت آیتم‌ها</p>
+      </div>
+
+      <div class="card" onclick="location.href='/admin/orders.html'">
+        <div class="card-icon">📋</div>
+        <h3>مدیریت سفارشات</h3>
+        <p>مشاهده و مدیریت تمام سفارشات</p>
+      </div>
+
+      <div class="card" onclick="location.href='/admin/reviews.html'">
+        <div class="card-icon">⭐</div>
+        <h3>نظرات کاربران</h3>
+        <p>مشاهده و جست‌وجوی نظرات</p>
+      </div>
+
+      <div class="card" onclick="location.href='/admin/staff.html'">
+        <div class="card-icon">👨‍🍳</div>
+        <h3>مدیریت پرسنل</h3>
+        <p>کنترل ویترها و پرسنل آشپزخانه</p>
+      </div>
+
+      <div class="card" onclick="location.href='/admin/reports.html'">
+        <div class="card-icon">📊</div>
+        <h3>گزارشات</h3>
+        <p>آمار فروش و تحلیل داده‌ها</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Check authentication
+    const token = localStorage.getItem('token');
+    const role = localStorage.getItem('role');
+    const name = localStorage.getItem('name');
+
+    if (!token || role !== 'admin') {
+      window.location.href = '/index.html';
+    }
+
+    document.getElementById('userName').textContent = name || 'مدیر سیستم';
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = '/index.html';
+    }
+  </script>
+</body>
+</html>
